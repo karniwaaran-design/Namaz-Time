@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>नमाज़ टाइम</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#10242e;--mut:#51697a;--line:#c9d7de;--g:#15803d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1820;--card:#13262f;--ink:#e6f0f3;--mut:#9bb2bd;--line:#27414d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1820;--card:#13262f;--ink:#e6f0f3;--mut:#9bb2bd;--line:#27414d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1.05rem/1.5 'Noto Sans Devanagari','Noto Naskh Arabic',system-ui,sans-serif}
+.w{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h2{font-size:1.2rem;margin:26px 0 8px}
+.hero{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;text-align:center;margin-bottom:12px}
+.cd{font-size:2rem;font-weight:800;line-height:1.35;margin:6px 0}
+.sub{color:var(--mut)}
+.ls{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px}
+.r{display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:center;padding:13px 12px;font-size:1.25rem;font-variant-numeric:tabular-nums;border-radius:12px}
+.r+.r{margin-top:2px}
+.r small{font-size:.65em;margin-left:2px}
+.r.h{font-size:.95rem;color:var(--mut)}
+.r.on{background:var(--g);color:#fff;font-weight:800}
+.b{min-height:52px;padding:0 16px;font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.b.p{background:var(--g);border-color:var(--g);color:#fff}
+.wide{width:100%;margin-bottom:12px}
+.al{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--g);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:1.2rem;font-weight:800}
+.al[hidden],#unl[hidden]{display:none}
+details,.card{background:var(--card);border:2px solid var(--line);border-radius:14px;margin-bottom:8px;padding:4px 14px}
+.card{padding:14px}
+summary{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:56px;font-size:1.15rem;cursor:pointer}
+summary .sm{color:var(--mut);font-size:.95rem;text-align:right}
+.g{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.card .g:first-child{border-top:0}
+.g[hidden]{display:none}
+select,input[type=time]{font:inherit;min-height:48px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);max-width:55%}
+.st{display:flex;gap:8px;align-items:center}
+.st output{min-width:70px;text-align:center;font-weight:800}
+.sw{width:34px;height:34px;accent-color:var(--g)}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+svg{display:block;margin:10px auto;width:min(240px,70vw)}
+</style></head><body><div class="w">
+<button id="unl" class="b p wide">🔔 अज़ान बजने के लिए यहाँ एक बार दबाएँ</button>
+<div class="al" id="al" hidden><span id="alt"></span><button class="b" id="stop">ठीक है</button></div>
+<div class="hero"><div class="sub" id="dt"></div><div class="cd" id="cd"></div><div class="sub" id="jm"></div></div>
+<div class="ls" id="ls"></div>
+
+<h2>अज़ान और जमात का समय सेट करें</h2>
+<div id="cards"></div>
+
+<h2>शहर और हिसाब</h2>
+<div class="card">
+<div class="g"><label for="city">शहर</label><select id="city"></select></div>
+<div class="g"><label for="mth">कैलकुलेशन</label><select id="mth"><option value="karachi">काराची</option><option value="mwl">MWL</option><option value="egypt">मिस्र</option></select></div>
+<div class="g"><label for="asr">अस्र</label><select id="asr"><option value="hanafi">हनफ़ी</option><option value="shafi">शाफ़ई</option></select></div>
+<div class="g"><label for="lng">भाषा</label><select id="lng"><option value="hi">हिंदी</option><option value="ur">اردو</option></select></div>
+<div class="g"><label for="wk">स्क्रीन चालू रखें</label><input type="checkbox" id="wk" class="sw"></div>
+</div>
+
+<h2>अज़ान की आवाज़</h2>
+<div class="card">
+<div class="sub" id="fn"></div>
+<div class="row"><label class="b p" style="display:inline-flex;align-items:center">अज़ान फ़ाइल चुनें<input type="file" id="fl" accept="audio/*" hidden></label><button class="b" id="tst">टेस्ट</button><button class="b" id="del">हटाएँ</button></div>
+<div class="sub">फ़ाइल नहीं चुनी तो सिर्फ़ बीप बजेगी। अलार्म तभी बजेगा जब ऐप खुला हो।</div>
+</div>
+
+<h2>क़िब्ला</h2>
+<div class="card" style="text-align:center">
+<svg viewBox="0 0 200 200" aria-label="क़िब्ला कंपास"><polygon points="100,2 94,14 106,14" fill="#2563eb"/><g id="dial"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--line)" stroke-width="3"/><text x="100" y="36" text-anchor="middle" fill="var(--mut)" font-size="16" font-weight="700">उ</text><g id="qa"><path d="M100 52 L114 100 L100 92 L86 100Z" style="fill:var(--g)"/></g></g></svg>
+<div id="qt" style="font-weight:800"></div>
+<div class="row" style="justify-content:center"><button class="b p" id="cp">कंपास चालू करें</button></div>
+<div class="sub">फ़ोन सीधा रखें। तीर ऊपर की तरफ़ आए तो वही क़िब्ला है।</div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s),fx=(a,b)=>((a%b)+b)%b;
+const K=['fajr','dhuhr','asr','maghrib','isha'],ALL=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+const N={hi:{fajr:'फ़ज्र',sunrise:'सूरज निकलना',dhuhr:'ज़ुहर',asr:'अस्र',maghrib:'मग़रिब',isha:'इशा'},ur:{fajr:'فجر',sunrise:'طلوع آفتاب',dhuhr:'ظہر',asr:'عصر',maghrib:'مغرب',isha:'عشاء'}};
+const T=()=>S.lang=='ur'?{az:'اذان',ja:'جماعت',i:'میں',h:'گھنٹہ',m:'منٹ',s:'سیکنڈ',l:'باقی',jl:'کی جماعت میں'}:{az:'अज़ान',ja:'जमात',i:'में',h:'घंटा',m:'मिनट',s:'सेकंड',l:'बाकी',jl:'की जमात में'};
+const C={Varanasi:[25.3176,82.9739,'वाराणसी'],Gorakhpur:[26.7606,83.3732,'गोरखपुर'],Lucknow:[26.8467,80.9462,'लखनऊ'],Prayagraj:[25.4358,81.8463,'प्रयागराज'],Kanpur:[26.4499,80.3319,'कानपुर'],Patna:[25.5941,85.1376,'पटना'],Delhi:[28.6139,77.209,'दिल्ली'],Mumbai:[19.076,72.8777,'मुंबई'],Kolkata:[22.5726,88.3639,'कोलकाता'],Hyderabad:[17.385,78.4867,'हैदराबाद'],GPS:[0,0,'मेरी लोकेशन (GPS)']};
+const D=()=>({lang:'hi',city:'Varanasi',lat:25.3176,lng:82.9739,method:'karachi',asr:'hanafi',wake:false,p:Object.fromEntries(K.map(k=>[k,{mode:'auto',man:'',off:0,jam:'',alarm:true,rem:0}]))});
+let S=D();try{const x=JSON.parse(localStorage.getItem('namaz1')||'null');if(x){S=Object.assign(D(),x);S.p=Object.assign(D().p,x.p)}}catch(e){}
+const save=()=>{try{localStorage.setItem('namaz1',JSON.stringify(S))}catch(e){}};
+const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R),acos=x=>Math.acos(x)/R,acot=x=>Math.atan(1/x)/R;
+function calc(d){
+const tz=-d.getTimezoneOffset()/60,lat=S.lat,lng=S.lng;
+const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+2440587.5-lng/360,e0=jd-2451545;
+const g=fx(357.529+0.98560028*e0,360),q=fx(280.459+0.98564736*e0,360),L=fx(q+1.915*sin(g)+0.02*sin(2*g),360),e=23.439-3.6e-7*e0;
+const ra=fx(Math.atan2(cos(e)*sin(L),cos(L))/R/15,24),dec=Math.asin(sin(e)*sin(L))/R,eq=fx(q/15-ra+12,24)-12;
+const nn=12+tz-lng/15-eq,A=a=>acos((-sin(a)-sin(dec)*sin(lat))/(cos(dec)*cos(lat)))/15;
+const [fa,ia]={karachi:[18,18],mwl:[18,17],egypt:[19.5,17.5]}[S.method];
+const as=acot((S.asr=='hanafi'?2:1)+tan(Math.abs(lat-dec))),asr=nn+acos((sin(as)-sin(dec)*sin(lat))/(cos(dec)*cos(lat)))/15;
+const m=h=>Math.round(h*60);
+return{fajr:m(nn-A(fa)),sunrise:m(nn-A(.833)),dhuhr:m(nn),asr:m(asr),maghrib:m(nn+A(.833)),isha:m(nn+A(ia))}}
+const pm=s=>{if(!s)return null;const a=s.split(':');return +a[0]*60+ +a[1]};
+const f12=m=>{m=fx(Math.round(m),1440);let h=Math.floor(m/60),i=m%60,ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(i).padStart(2,'0')+'<small>'+ap+'</small>'};
+function times(){const a=calc(new Date()),o={};for(const k of ALL){const p=S.p[k];let m=a[k]+(p?p.off:0);if(p&&p.mode=='manual'&&pm(p.man)!=null)m=pm(p.man);o[k]={az:m,jam:p?pm(p.jam):null}}return o}
+/* audio */
+const au=new Audio();let hasC=0,ctx,ok=0;
+function beep(n){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.7;o.frequency.value=880;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.start(t);o.stop(t+.55)}}catch(e){}}
+function unlock(){if(ok)return;ok=1;$('#unl').hidden=true;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}if(hasC){au.muted=true;au.play().then(()=>{au.pause();au.muted=false}).catch(()=>{au.muted=false})}try{Notification.requestPermission()}catch(e){}}
+$('#unl').onclick=unlock;addEventListener('pointerdown',unlock,{once:true});
+function say(t,ms){$('#alt').textContent=t;$('#al').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('#al').hidden=true,ms)}
+function playAzan(){if(hasC){au.currentTime=0;au.play().catch(()=>beep(4))}else beep(4)}
+$('#stop').onclick=()=>{au.pause();$('#al').hidden=true};
+function azan(k){const n=N[S.lang][k];say(n+' का टाइम हो गया',600000);playAzan();try{if(Notification.permission=='granted')new Notification(n+' का टाइम हो गया')}catch(e){}}
+$('#tst').onclick=()=>{unlock();say('अज़ान टेस्ट',20000);playAzan()};
+const idb=()=>new Promise((s,j)=>{const r=indexedDB.open('namaz',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>s(r.result);r.onerror=j});
+const putA=async b=>{try{const d=await idb();b?d.transaction('f','readwrite').objectStore('f').put(b,'a'):d.transaction('f','readwrite').objectStore('f').delete('a')}catch(e){}};
+const getA=async()=>{try{const d=await idb();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get('a');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}};
+function setA(b){if(b){au.src=URL.createObjectURL(b);hasC=1;$('#fn').textContent='चुनी हुई अज़ान: '+(b.name||'आपकी फ़ाइल')}else{au.removeAttribute('src');hasC=0;$('#fn').textContent='अभी कोई अज़ान फ़ाइल नहीं चुनी है'}}
+$('#fl').onchange=e=>{const f=e.target.files[0];if(f){setA(f);putA(f)}};
+$('#del').onclick=()=>{setA(null);putA(null)};
+getA().then(b=>setA(b||null));
+/* settings cards */
+function build(){const host=$('#cards');host.innerHTML='';for(const k of K){const p=S.p[k],d=document.createElement('details');
+d.innerHTML=`<summary><b class="nm"></b><span class="sm"></span></summary>
+<div class="g"><label>अज़ान का समय</label><select data-f="mode"><option value="auto">ऑटो</option><option value="manual">खुद सेट करूँगा</option></select></div>
+<div class="g" data-s="man"><label>अज़ान समय</label><input type="time" data-f="man"></div>
+<div class="g" data-s="off"><label>ऑटो में मिनट</label><div class="st"><button class="b" data-o="-1">−</button><output></output><button class="b" data-o="1">+</button></div></div>
+<div class="g"><label>जमात का समय</label><div class="st"><input type="time" data-f="jam"><button class="b" data-c="1" aria-label="जमात हटाएँ">✕</button></div></div>
+<div class="g"><label>अज़ान अलार्म</label><input type="checkbox" class="sw" data-f="alarm"></div>
+<div class="g"><label>पहले याद दिलाएँ</label><select data-f="rem"><option value="0">बंद</option><option value="10">10 मिनट</option><option value="15">15 मिनट</option></select></div>`;
+const out=d.querySelector('output'),vis=()=>{d.querySelector('[data-s=man]').hidden=p.mode!='manual';d.querySelector('[data-s=off]').hidden=p.mode=='manual';out.textContent=(p.off>0?'+':'')+p.off+' मिनट'};
+d.querySelectorAll('[data-f]').forEach(el=>{const f=el.dataset.f;if(el.type=='checkbox')el.checked=p[f];else el.value=p[f];el.onchange=()=>{p[f]=el.type=='checkbox'?el.checked:f=='rem'?+el.value:el.value;save();vis();sync();tick(1)}});
+d.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{p.off+=+b.dataset.o;save();vis();sync();tick(1)});
+d.querySelector('[data-c]').onclick=()=>{p.jam='';d.querySelector('[data-f=jam]').value='';save();sync();tick(1)};
+d.dataset.k=k;vis();host.append(d)}}
+function sync(){const t=times();document.querySelectorAll('#cards details').forEach(d=>{const k=d.dataset.k;d.querySelector('.nm').textContent=N[S.lang][k];d.querySelector('.sm').innerHTML=f12(t[k].az)+(t[k].jam!=null?' / जमात '+f12(t[k].jam):'')})}
+/* main */
+let last='',lastM=-1;const fired={};
+function tick(force){const n=new Date(),nm=n.getHours()*60+n.getMinutes(),ns=nm*60+n.getSeconds(),t=times(),L=T(),NN=N[S.lang];
+let cur=null;for(const k of ALL)if(t[k].az<=nm)cur=k;if(!cur)cur='isha';if(cur=='sunrise')cur=null;
+let nx=K.find(k=>t[k].az*60>ns),add=0;if(!nx){nx='fajr';add=86400}
+const df=t[nx].az*60+add-ns,hh=Math.floor(df/3600),mm=Math.floor(df%3600/60);
+$('#cd').textContent=NN[nx]+' '+L.i+' '+(hh?hh+' '+L.h+' ':'')+(hh||mm?mm+' '+L.m:df%60+' '+L.s)+' '+L.l;
+let jm='';if(cur&&t[cur].jam!=null&&t[cur].jam>nm)jm=NN[cur]+' '+L.jl+' '+(t[cur].jam-nm)+' '+L.m+' '+L.l;else if(t[nx].jam!=null)jm=NN[nx]+' '+L.ja+': '+f12(t[nx].jam).replace(/<[^>]+>/g,' ');
+$('#jm').textContent=jm;
+$('#dt').textContent=n.toLocaleDateString(S.lang=='ur'?'ur-IN':'hi-IN',{weekday:'long',day:'numeric',month:'long'})+', '+C[S.city][2];
+const h=`<div class="r h"><span></span><span>${L.az}</span><span>${L.ja}</span></div>`+ALL.map(k=>`<div class="r${k==cur?' on':''}"><span>${NN[k]}</span><span>${f12(t[k].az)}</span><span>${t[k].jam!=null?f12(t[k].jam):'—'}</span></div>`).join('');
+if(h!==last){$('#ls').innerHTML=h;last=h}
+if(nm!=lastM||force){lastM=nm;sync()}
+const dk=n.toDateString();
+for(const k of K){const p=S.p[k];if(!p.alarm)continue;
+if(t[k].az==nm&&!fired[dk+k]){fired[dk+k]=1;azan(k)}
+if(p.rem>0&&t[k].az-p.rem==nm&&!fired[dk+k+'r']){fired[dk+k+'r']=1;say(NN[k]+' में '+p.rem+' मिनट बाकी',60000);beep(1)}}}
+/* settings wiring */
+$('#city').innerHTML=Object.keys(C).map(c=>`<option value="${c}">${C[c][2]}</option>`).join('');
+$('#city').value=S.city;$('#mth').value=S.method;$('#asr').value=S.asr;$('#lng').value=S.lang;$('#wk').checked=S.wake;
+function qb(){const a=S.lat,dl=39.8262-S.lng;return fx(Math.atan2(sin(dl)*cos(21.4225),cos(a)*sin(21.4225)-sin(a)*cos(21.4225)*cos(dl))/R,360)}
+function qi(){const q=qb();$('#qa').setAttribute('transform',`rotate(${q} 100 100)`);$('#qt').textContent='क़िब्ला उत्तर से '+Math.round(q)+'° (घड़ी की दिशा में)'}
+$('#city').onchange=e=>{const v=e.target.value;if(v=='GPS'){navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{S.city='GPS';S.lat=p.coords.latitude;S.lng=p.coords.longitude;save();qi();tick(1)},()=>{$('#city').value=S.city;say('लोकेशन नहीं मिली, शहर चुनें',5000)}):0}else{S.city=v;S.lat=C[v][0];S.lng=C[v][1];save();qi();tick(1)}};
+[['#mth','method'],['#asr','asr'],['#lng','lang']].forEach(([s,f])=>$(s).onchange=e=>{S[f]=e.target.value;document.documentElement.lang=S.lang;save();last='';tick(1)});
+let wl;async function wake(){try{if(S.wake&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+$('#wk').onchange=e=>{S.wake=e.target.checked;save();if(S.wake)wake();else try{wl&&wl.release()}catch(x){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')wake()});
+$('#cp').onclick=async()=>{try{if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!='granted')return}catch(e){}
+const f=e=>{let v=e.webkitCompassHeading;if(v==null&&e.alpha!=null&&(e.absolute||e.type=='deviceorientationabsolute'))v=360-e.alpha;if(v!=null)$('#dial').setAttribute('transform',`rotate(${-v} 100 100)`)};
+addEventListener('deviceorientationabsolute',f,true);addEventListener('deviceorientation',f,true)};
+document.documentElement.lang=S.lang;build();qi();wake();tick(1);setInterval(tick,1000);
+</script></body></html>
